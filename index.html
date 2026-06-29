@@ -2189,6 +2189,10 @@ h3 {
     rgba(4, 22, 34, 0.72);
 }
 
+.survey-form-panel {
+  gap: 14px;
+}
+
 .survey-form-head {
   display: flex;
   justify-content: space-between;
@@ -2212,7 +2216,7 @@ h3 {
 
 .survey-frame-shell {
   position: relative;
-  min-height: 480px;
+  min-height: clamp(340px, 43vh, 430px);
   overflow: hidden;
   border: 1px solid rgba(43, 231, 255, 0.28);
   background: var(--field-bg);
@@ -2222,7 +2226,7 @@ h3 {
   display: none;
   width: 100%;
   height: 100%;
-  min-height: 480px;
+  min-height: clamp(340px, 43vh, 430px);
   border: 0;
   background: #fff;
 }
@@ -2263,6 +2267,61 @@ h3 {
 
 .survey-warning {
   max-width: 100%;
+}
+
+.survey-qr {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 121, 194, 0.075);
+}
+
+.survey-qr a {
+  display: block;
+  width: 116px;
+  height: 116px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+}
+
+.survey-qr a:hover,
+.survey-qr a:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 216, 255, 0.18);
+  outline: none;
+}
+
+.survey-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.survey-qr span {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.survey-qr strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.survey-qr p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .deck-controls {
@@ -2577,10 +2636,22 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .survey-form-panel,
+  .survey-form-panel {
+    min-height: 420px;
+  }
+
   .survey-frame-shell,
   .survey-frame-shell iframe {
-    min-height: 420px;
+    min-height: 360px;
+  }
+
+  .survey-qr {
+    grid-template-columns: 92px 1fr;
+  }
+
+  .survey-qr a {
+    width: 92px;
+    height: 92px;
   }
 
   .survey-form-head {
@@ -3819,6 +3890,16 @@ h3 {
                   <strong>После публикации формы вставьте ссылку в презентацию</strong>
                   <p>Используйте уже подготовленный опрос из файла `опрос-развитие-клуба.md`. Публичная ссылка или iframe-код формы подключается в константе `GOOGLE_SURVEY_FORM_URL`.</p>
                 </div>
+              </div>
+            </div>
+            <div class="survey-qr">
+              <a data-survey-qr-link href="https://docs.google.com/forms/d/e/1FAIpQLSf_ajvHGS3DlXBVWKcpkH60LQnLderZ_ip4GYgnFD-N5HrfaQ/viewform?usp=send_form" target="_blank" rel="noreferrer" aria-label="Открыть Google Форму по QR-коду">
+                <img src="assets/survey-form-qr.svg" width="100" height="100" alt="QR-код Google Формы для обратной связи" loading="lazy">
+              </a>
+              <div>
+                <span>QR для телефона</span>
+                <strong>Открыть опрос с экрана</strong>
+                <p>Та же Google Форма, что встроена выше: удобно, если участники заполняют ее со смартфона.</p>
               </div>
             </div>
           </section>
@@ -7627,16 +7708,19 @@ function initGoogleSurveyForm() {
   const frame = document.querySelector("[data-google-form]");
   const shell = document.querySelector("[data-survey-shell]");
   const status = document.querySelector("[data-survey-status]");
+  const qrLink = document.querySelector("[data-survey-qr-link]");
 
   if (!openLink || !frame || !shell || !status) return;
 
   if (!isGoogleFormsUrl(rawUrl)) {
     openLink.href = "https://forms.google.com/";
+    if (qrLink) qrLink.href = "https://forms.google.com/";
     status.textContent = "ожидает ссылку";
     return;
   }
 
   openLink.href = rawUrl;
+  if (qrLink) qrLink.href = rawUrl;
   frame.src = toGoogleFormsEmbedUrl(rawUrl);
   shell.classList.add("configured");
   status.textContent = "готово";
