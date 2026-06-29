@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Карта ИИ-решений · Mermaid</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070705;
+        --bg-2: #11100c;
+        --surface: rgba(18, 17, 13, 0.84);
+        --surface-strong: rgba(24, 23, 18, 0.97);
+        --surface-soft: rgba(255, 245, 224, 0.055);
+        --text: #f5efe4;
+        --muted: #aaa196;
+        --line: rgba(245, 239, 228, 0.15);
+        --line-strong: rgba(245, 239, 228, 0.3);
+        --accent: #e0c49a;
+        --cyan: #00ccff;
+        --green: #99cc00;
+        --orange: #ff9900;
+        --red: #e60046;
+        --pink: #dc6ea5;
+        --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        --sans: Manrope, "Segoe UI", Arial, sans-serif;
+        font-family: var(--sans);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        background:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px),
+          linear-gradient(145deg, var(--bg), var(--bg-2));
+        background-size: 80px 80px, 80px 80px, auto;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 5px),
+          linear-gradient(to bottom, rgba(7, 7, 5, 0.08), rgba(7, 7, 5, 0.58));
+      }
+
+      header,
+      main {
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: center;
+        min-height: 64px;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(7, 7, 5, 0.84);
+        backdrop-filter: blur(18px) saturate(130%);
+      }
+
+      .brand {
+        display: inline-flex;
+        gap: 12px;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line-strong);
+        color: var(--accent);
+        background: var(--surface-soft);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .brand strong,
+      .brand small {
+        display: block;
+      }
+
+      .brand strong {
+        font-size: 14px;
+        line-height: 1.15;
+      }
+
+      .brand small {
+        margin-top: 3px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10px;
+      }
+
+      a,
+      button {
+        color: inherit;
+        font: inherit;
+      }
+
+      .back-link {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--surface-soft);
+        font-family: var(--mono);
+        font-size: 12px;
+        text-decoration: none;
+      }
+
+      .back-link:hover,
+      .back-link:focus-visible {
+        color: var(--text);
+        border-color: var(--line-strong);
+        outline: none;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+        gap: 20px;
+        max-width: 1540px;
+        margin: 0 auto;
+        padding: 30px 28px 28px;
+      }
+
+      .map-panel,
+      .detail-panel {
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .map-panel {
+        min-height: calc(100vh - 122px);
+        padding: 22px;
+        overflow: auto;
+      }
+
+      .intro {
+        display: grid;
+        gap: 12px;
+        max-width: 900px;
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      h1 {
+        max-width: 960px;
+        font-size: clamp(36px, 4.5vw, 64px);
+        line-height: 1.02;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.45;
+      }
+
+      .mermaid-wrap {
+        min-width: 920px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 245, 224, 0.025);
+      }
+
+      .mermaid {
+        min-height: 630px;
+      }
+
+      .detail-panel {
+        position: sticky;
+        top: 84px;
+        align-self: start;
+        display: grid;
+        gap: 18px;
+        max-height: calc(100vh - 112px);
+        overflow-y: auto;
+        padding: 22px;
+      }
+
+      .detail-panel h2 {
+        font-size: 28px;
+        line-height: 1.12;
+      }
+
+      .detail-section {
+        display: grid;
+        gap: 8px;
+      }
+
+      .detail-section span {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .detail-section p,
+      .detail-section li {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      ul {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tags span {
+        padding: 7px 9px;
+        border: 1px solid var(--line);
+        color: var(--text);
+        background: var(--surface-soft);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      .hint {
+        padding: 12px;
+        border: 1px solid var(--line-strong);
+        color: var(--text);
+        background: var(--surface-soft);
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .mermaid svg {
+        max-width: none;
+      }
+
+      .mermaid .node rect,
+      .mermaid .node polygon,
+      .mermaid .node circle,
+      .mermaid .node ellipse {
+        cursor: pointer;
+      }
+
+      .solution-panel {
+        display: grid;
+        gap: 12px;
+        padding-top: 4px;
+      }
+
+      .solution-header {
+        display: grid;
+        gap: 6px;
+      }
+
+      .solution-header span,
+      .source-links span {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .solution-header p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .solution-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .solution-tabs button {
+        min-height: 36px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--surface-soft);
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .solution-tabs button.active,
+      .solution-tabs button:hover,
+      .solution-tabs button:focus-visible {
+        color: var(--text);
+        border-color: var(--line-strong);
+        outline: none;
+      }
+
+      .solution-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .solution-card {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 245, 224, 0.035);
+      }
+
+      .solution-card h3 {
+        font-size: 16px;
+        line-height: 1.2;
+      }
+
+      .solution-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .solution-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .solution-meta span {
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        color: var(--accent);
+        background: var(--surface-soft);
+        font-family: var(--mono);
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+
+      .source-links {
+        display: grid;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .source-links a {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .source-links a:hover,
+      .source-links a:focus-visible {
+        color: var(--text);
+        outline: none;
+      }
+
+      @media (max-width: 1100px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        .detail-panel {
+          position: static;
+        }
+
+        .map-panel {
+          min-height: auto;
+        }
+      }
+
+      @media (max-width: 640px) {
+        header {
+          padding: 10px 12px;
+        }
+
+        .brand small {
+          display: none;
+        }
+
+        .back-link {
+          padding: 8px;
+          font-size: 11px;
+        }
+
+        main {
+          padding: 16px 12px 20px;
+        }
+
+        .map-panel,
+        .detail-panel {
+          padding: 16px;
+        }
+
+        .mermaid-wrap {
+          min-width: 880px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="brand-mark">AI</span>
+        <span>
+          <strong>Карта ИИ-решений</strong>
+          <small>интерактивная Mermaid-chart</small>
+        </span>
+      </div>
+      <a class="back-link" href="./index.html">К презентации</a>
+    </header>
+
+    <main>
+      <section class="map-panel" aria-label="Интерактивная карта ИИ-решений">
+        <div class="intro">
+          <p class="eyebrow">из запроса участника к решению</p>
+          <h1>Карта ИИ-решений</h1>
+          <p class="lead">Кликните по узлу: справа появится практическое описание, инструменты, безопасный вход и ближайший шаг.</p>
+        </div>
+
+        <div class="mermaid-wrap">
+          <pre class="mermaid">
+%%{init: {"securityLevel": "loose", "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 34, "rankSpacing": 46}} }%%
+flowchart LR
+  request["Запрос участника"] --> task{"Тип задачи"}
+
+  task --> docs["Документы<br/>письма, справки, презентации"]
+  task --> data["Данные и BI<br/>таблицы, бюджеты, дашборды"]
+  task --> knowledge["Поиск по знаниям<br/>RAG, документы, FAQ"]
+  task --> automation["Автоматизация<br/>агенты, боты, workflow"]
+  task --> coding["Код и MVP<br/>Codex, Cursor, Claude Code"]
+  task --> media["Медиа<br/>изображения, видео, звук"]
+  task --> safety["Граница данных<br/>контур, локально, нельзя"]
+
+  docs --> verify["Проверка<br/>факты, источники, контур"]
+  data --> verify
+  knowledge --> verify
+  automation --> verify
+  coding --> verify
+  media --> verify
+  safety --> verify
+  verify --> next["Следующий шаг<br/>одна повторяющаяся задача"]
+
+  click request showNode "Запрос участника"
+  click task showNode "Тип задачи"
+  click docs showNode "Документы"
+  click data showNode "Данные и BI"
+  click knowledge showNode "RAG и поиск"
+  click automation showNode "Агенты и workflow"
+  click coding showNode "Код и MVP"
+  click media showNode "Медиа"
+  click safety showNode "Граница данных"
+  click verify showNode "Проверка"
+  click next showNode "Следующий шаг"
+
+  classDef root fill:#171611,stroke:#e0c49a,color:#f5efe4,stroke-width:1px
+  classDef docs fill:#111817,stroke:#00ccff,color:#f5efe4,stroke-width:1px
+  classDef data fill:#151a0d,stroke:#99cc00,color:#f5efe4,stroke-width:1px
+  classDef agent fill:#1b150b,stroke:#ff9900,color:#f5efe4,stroke-width:1px
+  classDef code fill:#141520,stroke:#8da0ff,color:#f5efe4,stroke-width:1px
+  classDef media fill:#1b1018,stroke:#dc6ea5,color:#f5efe4,stroke-width:1px
+  classDef risk fill:#1b0b10,stroke:#e60046,color:#f5efe4,stroke-width:1px
+  classDef check fill:#10100d,stroke:#6d665a,color:#f5efe4,stroke-width:1px
+
+  class request,task,next root
+  class docs docs
+  class data,knowledge data
+  class automation agent
+  class coding code
+  class media media
+  class safety risk
+  class verify check
+          </pre>
+        </div>
+      </section>
+
+      <aside class="detail-panel" aria-live="polite">
+        <p class="eyebrow">детали узла</p>
+        <h2 id="detailTitle">Запрос участника</h2>
+        <div class="detail-section">
+          <span>ответ</span>
+          <p id="detailAnswer">Начинаем не с выбора модели, а с типа задачи, данных и способа проверки результата.</p>
+        </div>
+        <div class="detail-section">
+          <span>инструменты</span>
+          <div class="tags" id="detailTools"></div>
+        </div>
+        <div class="detail-section">
+          <span>безопасный вход</span>
+          <p id="detailData">Публичные, личные, синтетические или обезличенные данные.</p>
+        </div>
+        <div class="detail-section">
+          <span>следующий шаг</span>
+          <ul id="detailNext"></ul>
+        </div>
+        <div class="solution-panel">
+          <div class="solution-header">
+            <span>примеры решений</span>
+            <p>Фильтр показывает стартовые варианты по бюджету, доступности и модели владения.</p>
+          </div>
+          <div class="solution-tabs" role="tablist" aria-label="Категории решений">
+            <button class="active" type="button" data-solution="expensive">Дорогие</button>
+            <button type="button" data-solution="cheap">Дешевые</button>
+            <button type="button" data-solution="russia">В России</button>
+            <button type="button" data-solution="open">Open-source</button>
+          </div>
+          <div class="solution-list" id="solutionList"></div>
+        </div>
+        <div class="source-links">
+          <span>источники по примерам</span>
+          <a href="https://openai.com/business/chatgpt-pricing/" target="_blank" rel="noreferrer">OpenAI ChatGPT pricing</a>
+          <a href="https://www.microsoft.com/en-us/microsoft-365-copilot/enterprise" target="_blank" rel="noreferrer">Microsoft 365 Copilot</a>
+          <a href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noreferrer">DeepSeek API pricing</a>
+          <a href="https://openrouter.ai/openrouter/free" target="_blank" rel="noreferrer">OpenRouter free router</a>
+          <a href="https://aistudio.yandex.ru/en/model-gallery" target="_blank" rel="noreferrer">Yandex AI Studio</a>
+          <a href="https://developers.sber.ru/portal/products/gigachat-api" target="_blank" rel="noreferrer">GigaChat API</a>
+          <a href="https://ai-forever.github.io/Kandinsky-3/" target="_blank" rel="noreferrer">Kandinsky</a>
+          <a href="https://docs.ollama.com/quickstart" target="_blank" rel="noreferrer">Ollama quickstart</a>
+          <a href="https://docs.openwebui.com/" target="_blank" rel="noreferrer">Open WebUI</a>
+          <a href="https://n8n.io/" target="_blank" rel="noreferrer">n8n</a>
+          <a href="https://github.com/langgenius/dify" target="_blank" rel="noreferrer">Dify GitHub</a>
+        </div>
+        <p class="hint">Mermaid-узлы кликабельны. Диаграмма использует локальный файл Mermaid из папки vendor.</p>
+      </aside>
+    </main>
+
+    <script src="./vendor/mermaid.min.js"></script>
+    <script>
+      const nodeAliases = {
+        verify: "next"
+      };
+
+      const nodeDetails = {
+        request: {
+          title: "Запрос участника",
+          answer: "Сначала классифицируем запрос: документ, данные, поиск, автоматизация, код, медиа или безопасность.",
+          tools: ["карта задач", "чек-лист данных", "критерии проверки"],
+          data: "Безопасный пример входных данных до выбора инструмента.",
+          next: ["Сформулировать одну повторяющуюся задачу.", "Указать, какой результат будет считаться хорошим."]
+        },
+        task: {
+          title: "Тип задачи",
+          answer: "Инструмент выбирается после типа задачи. Это снижает шум от списка сервисов.",
+          tools: ["семейства инструментов", "матрица выбора", "человеческая проверка"],
+          data: "Тип данных определяет допустимый контур и уровень риска.",
+          next: ["Выбрать ветку карты.", "Записать входные данные, выход и проверку."]
+        },
+        docs: {
+          title: "Документы, письма, презентации",
+          answer: "ИИ хорошо делает черновик, структуру, резюме, варианты тона и вопросы к документу.",
+          tools: ["ChatGPT", "Claude", "Gemini", "YandexGPT", "GigaChat", "NotebookLM"],
+          data: "Публичные документы, синтетические примеры, свои личные тексты без закрытых сведений.",
+          next: ["Дать исходный текст.", "Попросить структуру и список мест для проверки.", "Сверить с источником."]
+        },
+        data: {
+          title: "Данные, аналитика, BI",
+          answer: "ИИ помогает искать аномалии, формулировать гипотезы, объяснять формулы и готовить текстовые выводы.",
+          tools: ["ChatGPT Data Analysis", "Excel", "Power BI", "Python", "Gemini"],
+          data: "Структурированная таблица без персональных и закрытых данных.",
+          next: ["Описать колонки и период.", "Попросить гипотезы и контрольные расчеты.", "Проверить числа в исходной таблице."]
+        },
+        knowledge: {
+          title: "RAG, эмбеддинги, интеллектуальный поиск",
+          answer: "RAG ищет релевантные фрагменты в базе документов и только затем формирует ответ.",
+          tools: ["эмбеддинги", "векторная база", "поиск", "LLM", "цитирование"],
+          data: "Корпус документов с понятными правами доступа, владельцем и обновлением.",
+          next: ["Выбрать корпус.", "Задать тестовые вопросы.", "Проверить цитаты и полноту выдачи."]
+        },
+        automation: {
+          title: "Агенты, боты, workflow",
+          answer: "Агент - управляемый цикл: событие, цель, инструменты, контроль, лог.",
+          tools: ["n8n", "Telegram bot", "API", "LLM", "логирование"],
+          data: "Открытые или тестовые данные на первом прототипе. Закрытые данные - только в согласованном контуре.",
+          next: ["Описать триггер.", "Указать точку ручного утверждения.", "Записать, что логируется."]
+        },
+        coding: {
+          title: "Код и MVP",
+          answer: "Coding agents полезны для прототипов, личных скриптов, дашбордов и разбора кода.",
+          tools: ["Codex", "Cursor", "Claude Code", "Git", "тесты"],
+          data: "Без секретов, токенов, баз клиентов и закрытого кода вне разрешенного контура.",
+          next: ["Описать поведение прототипа.", "Запустить результат.", "Проверить изменения и тесты."]
+        },
+        media: {
+          title: "Медиа: изображения, видео, звук",
+          answer: "ИИ полезен для сценариев, раскадровок, черновой озвучки, moodboard и вариантов визуала.",
+          tools: ["Runway", "Midjourney", "Kandinsky", "Auphonic", "Adobe Podcast AI", "AIVA"],
+          data: "Материалы с правами на использование, без персональных данных и несанкционированного брендинга.",
+          next: ["Сделать сценарий.", "Проверить русский текст в кадре.", "Сверить права, бренд и факты."]
+        },
+        safety: {
+          title: "Граница данных",
+          answer: "За периметром учимся на безопасных примерах. Закрытые задачи решаются только в согласованном контуре.",
+          tools: ["анонимизация", "синтетика", "локальные модели", "корпоративный контур"],
+          data: "Можно: публичные, личные, синтетические, обезличенные. Нельзя: служебные, ПДн, конфиденциальные.",
+          next: ["Определить класс данных.", "Проверить контур.", "Не считать локальную модель автоматическим разрешением."]
+        },
+        next: {
+          title: "Следующий шаг",
+          answer: "Для практикума нужна одна повторяющаяся задача с безопасным примером входных данных.",
+          tools: ["шаблон задачи", "пример входа", "критерии качества"],
+          data: "Лучше синтетический или публичный пример, который сохраняет структуру реальной задачи.",
+          next: ["Принести задачу.", "Указать вход, выход, проверку.", "Выбрать ветку карты для практикума."]
+        }
+      };
+
+      const solutionCatalog = {
+        expensive: [
+          {
+            name: "Microsoft 365 Copilot",
+            fit: "Офисный контур: Word, Excel, PowerPoint, Outlook, Teams и агенты внутри Microsoft 365.",
+            caveat: "Имеет смысл, когда уже есть Microsoft 365, требования к управлению доступом и массовое внедрение.",
+            tags: ["офис", "enterprise", "дорого"]
+          },
+          {
+            name: "ChatGPT Business / Enterprise",
+            fit: "Универсальная рабочая среда для текста, анализа файлов, Codex и командного использования.",
+            caveat: "Доступность, оплату и допустимость данных нужно проверять по стране, договору и внутренней политике.",
+            tags: ["чат", "codex", "команда"]
+          },
+          {
+            name: "Claude Team / Enterprise",
+            fit: "Длинные документы, аналитические черновики, кодинг и командная работа с Claude.",
+            caveat: "Хороший кандидат для работы с большими текстами, но доступность и оплату нужно проверять отдельно.",
+            tags: ["документы", "код", "team"]
+          },
+          {
+            name: "Gemini Enterprise / Google Workspace",
+            fit: "Организационный слой для Google Workspace, агентов, поиска и рабочих процессов.",
+            caveat: "Подходит при существующей Google-инфраструктуре и требованиях к централизованному управлению.",
+            tags: ["workspace", "agents", "enterprise"]
+          }
+        ],
+        cheap: [
+          {
+            name: "DeepSeek API",
+            fit: "Низкая стоимость токенов для прототипов, массовой обработки текста и экспериментов.",
+            caveat: "Не использовать для закрытых данных без отдельной оценки рисков и правового основания.",
+            tags: ["api", "низкая цена", "прототип"]
+          },
+          {
+            name: "YandexGPT Lite / модели AI Studio",
+            fit: "Русскоязычные прототипы, текстовые сценарии, классификация и простые ассистенты.",
+            caveat: "Цена зависит от модели, режима и токенов; контур данных все равно проверяется отдельно.",
+            tags: ["ru", "api", "tokens"]
+          },
+          {
+            name: "GigaChat API для тестов",
+            fit: "Прототипы чат-ботов, генерация и суммаризация русскоязычных материалов.",
+            caveat: "Тарифы и лимиты смотреть в кабинете разработчика; рабочие данные только по правилам организации.",
+            tags: ["ru", "api", "боты"]
+          },
+          {
+            name: "OpenRouter free / недорогие модели",
+            fit: "Быстро сравнить разные модели и собрать черновой proof-of-concept.",
+            caveat: "Это внешний агрегатор: данные, логи и провайдеры нужно оценивать особенно внимательно.",
+            tags: ["free", "router", "poc"]
+          }
+        ],
+        russia: [
+          {
+            name: "Yandex AI Studio / Yandex Cloud Foundation Models",
+            fit: "YandexGPT, Alice AI LLM, embedding/классификация и интеграция в облачные сценарии.",
+            caveat: "Прямой российский провайдер не отменяет проверку класса данных, договора и контура.",
+            tags: ["Россия", "YandexGPT", "cloud"]
+          },
+          {
+            name: "GigaChat API",
+            fit: "Русскоязычные ассистенты, боты, генерация текста, embeddings и корпоративные прототипы.",
+            caveat: "Проверять тариф, режим доступа и требования безопасности до загрузки рабочих данных.",
+            tags: ["Россия", "GigaChat", "API"]
+          },
+          {
+            name: "Kandinsky",
+            fit: "Генерация изображений и визуальных черновиков для презентаций и коммуникаций.",
+            caveat: "Проверять права, бренд, лица, логотипы и русский текст в кадре.",
+            tags: ["Россия", "изображения", "медиа"]
+          },
+          {
+            name: "Локальный стек на своей инфраструктуре",
+            fit: "Ollama/Open WebUI или Dify/n8n в собственном контуре для учебных и прототипных сценариев.",
+            caveat: "Это не автоматически безопасно: нужны администрирование, доступы, обновления и логи.",
+            tags: ["локально", "self-hosted", "контур"]
+          }
+        ],
+        open: [
+          {
+            name: "Ollama + локальные модели",
+            fit: "Запуск LLM на своем компьютере или сервере для экспериментов без внешнего SaaS.",
+            caveat: "Качество зависит от модели и железа; нельзя публиковать API наружу без защиты.",
+            tags: ["local", "LLM", "self-host"]
+          },
+          {
+            name: "Open WebUI",
+            fit: "Самостоятельный веб-интерфейс к локальным и OpenAI-compatible моделям, включая RAG.",
+            caveat: "Нужны администрирование, резервные копии, обновления и контроль пользователей.",
+            tags: ["UI", "RAG", "offline"]
+          },
+          {
+            name: "n8n self-hosted",
+            fit: "Workflow, агенты, интеграции, webhooks и автоматизация процессов на своем сервере.",
+            caveat: "Особенно важно обновлять и закрывать публичные endpoints.",
+            tags: ["workflow", "agents", "self-host"]
+          },
+          {
+            name: "Dify",
+            fit: "Open-source платформа для LLM-приложений, RAG, агентов, промптов и наблюдаемости.",
+            caveat: "Хороша для прототипа и внутренней платформы, но требует владельца эксплуатации.",
+            tags: ["LLMOps", "RAG", "agents"]
+          }
+        ]
+      };
+
+      const detailTitle = document.querySelector("#detailTitle");
+      const detailAnswer = document.querySelector("#detailAnswer");
+      const detailTools = document.querySelector("#detailTools");
+      const detailData = document.querySelector("#detailData");
+      const detailNext = document.querySelector("#detailNext");
+      const solutionList = document.querySelector("#solutionList");
+      const solutionButtons = Array.from(document.querySelectorAll("[data-solution]"));
+
+      window.showNode = (id) => {
+        const item = nodeDetails[nodeAliases[id] || id] || nodeDetails.request;
+        detailTitle.textContent = item.title;
+        detailAnswer.textContent = item.answer;
+        detailData.textContent = item.data;
+        detailTools.innerHTML = item.tools.map((tool) => `<span>${tool}</span>`).join("");
+        detailNext.innerHTML = item.next.map((step) => `<li>${step}</li>`).join("");
+      };
+
+      function renderSolutions(kind) {
+        const list = solutionCatalog[kind] || solutionCatalog.expensive;
+        solutionButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.solution === kind);
+        });
+        solutionList.innerHTML = list.map((item) => `
+          <article class="solution-card">
+            <h3>${item.name}</h3>
+            <p>${item.fit}</p>
+            <p>${item.caveat}</p>
+            <div class="solution-meta">${item.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
+          </article>
+        `).join("");
+      }
+
+      solutionButtons.forEach((button) => {
+        button.addEventListener("click", () => renderSolutions(button.dataset.solution));
+      });
+
+      mermaid.initialize({
+        startOnLoad: true,
+        securityLevel: "loose",
+        theme: "base",
+        themeVariables: {
+          background: "transparent",
+          primaryColor: "#171611",
+          primaryTextColor: "#f5efe4",
+          primaryBorderColor: "#e0c49a",
+          lineColor: "rgba(245,239,228,0.42)",
+          secondaryColor: "#11100c",
+          tertiaryColor: "#070705",
+          fontFamily: "Manrope, Segoe UI, Arial, sans-serif",
+          fontSize: "15px"
+        }
+      });
+
+      window.showNode("request");
+      renderSolutions("expensive");
+    </script>
+  </body>
+</html>
